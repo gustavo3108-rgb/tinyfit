@@ -1,0 +1,243 @@
+Neural Network Tools for STM32 family v1.7.0 (stm.ai v8.1.0-19520)
+Created date          : 2026-11-25 09:50:18
+Parameters            : validate --name mlp_64_32 -m C:\tinyml\tinyfit\modelos\mlp_64_32.tflite --type tflite --compression none --mode stm32 --desc COM7:115200 --batch-size 100 --allocate-inputs --allocate-outputs --workspace C:\tinyml\tinyfit\jitter\ws --output C:\tinyml\tinyfit\jitter\out
+
+Exec/report summary (validate)
+--------------------------------------------------------------------------------------------
+model file         :   C:\tinyml\tinyfit\modelos\mlp_64_32.tflite                           
+type               :   tflite                                                               
+c_name             :   mlp_64_32                                                            
+compression        :   none                                                                 
+options            :   allocate-inputs, allocate-outputs                                    
+optimization       :   balanced                                                             
+workspace dir      :   C:\tinyml\tinyfit\jitter\ws                                          
+output dir         :   C:\tinyml\tinyfit\jitter\out                                         
+model_fmt          :   ss/sa per channel                                                    
+model_name         :   mlp_64_32                                                            
+model_hash         :   87d5759ec7e24bd2831da0dc6fdbbf6c                                     
+params #           :   10,402 items (10.45 KiB)                                             
+--------------------------------------------------------------------------------------------
+input 1/1          :   'serving_default_keras_tensor_80' (domain:activations/**default**)   
+                   :   128 items, 128 B, ai_i8, s=0.01490841, zp=-7, (1,128)                
+output 1/1         :   'nl_3' (domain:activations/**default**)                              
+                   :   2 items, 2 B, ai_i8, s=0.00390625, zp=-128, (1,2)                    
+macc               :   10,432                                                               
+weights (ro)       :   10,696 B (10.45 KiB) (1 segment) / -30,912(-74.3%) vs float model    
+activations (rw)   :   1,088 B (1.06 KiB) (1 segment) *                                     
+ram (total)        :   1,088 B (1.06 KiB) = 1,088 + 0 + 0                                   
+--------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers can be used from the activations buffer
+
+Model name - mlp_64_32 ['serving_default_keras_tensor_80'] ['nl_3']
+------ ------------------------------------------------------------------------------- ------------------- ------------- ------- --------------------------------------------------------------- --- ----------------- ----------------- -------------- 
+m_id   layer (type,original)                                                           oshape              param/size       macc                                                    connected to   | c_size            c_macc            c_type         
+------ ------------------------------------------------------------------------------- ------------------- ------------- ------- --------------------------------------------------------------- --- ----------------- ----------------- -------------- 
+0      serving_default_keras_tensor_80 (Input, )                                       [b:1,c:128]                                                                                                 | +8,448(+100.0%)   +8,256(+100.0%)   dense_oi8[0]   
+       sequential_2_1_dense_6_1_MatMul (Placeholder, )                                 [h:64,h:64,c:128]   8,192/8,192                                                                             | -8,192(-100.0%)                     
+       sequential_2_1_dense_6_1_Relusequential_2_1_dense_6_1_BiasAdd (Placeholder, )   [c:64]              64/256                                                                                  | -256(-100.0%)                       
+       gemm_0 (Gemm, FULLY_CONNECTED)                                                  [b:1,c:64]                          8,256                                 serving_default_keras_tensor_80   |                   -8,256(-100.0%)   
+                                                                                                                                                                 sequential_2_1_dense_6_1_MatMul   | 
+                                                                                                                                   sequential_2_1_dense_6_1_Relusequential_2_1_dense_6_1_BiasAdd   | 
+       nl_0_nl (Nonlinearity, FULLY_CONNECTED)                                         [b:1,c:64]                             64                                                          gemm_0   |                   -64(-100.0%)      
+------ ------------------------------------------------------------------------------- ------------------- ------------- ------- --------------------------------------------------------------- --- ----------------- ----------------- -------------- 
+1      sequential_2_1_dense_7_1_MatMul (Placeholder, )                                 [h:32,h:32,c:64]    2,048/2,048                                                                             | +128(+6.2%)       +2,080(+100.0%)   dense_oi8[1]   
+       sequential_2_1_dense_7_1_Relusequential_2_1_dense_7_1_BiasAdd (Placeholder, )   [c:32]              32/128                                                                                  | -128(-100.0%)                       
+       gemm_1 (Gemm, FULLY_CONNECTED)                                                  [b:1,c:32]                          2,080                                                         nl_0_nl   |                   -2,080(-100.0%)   
+                                                                                                                                                                 sequential_2_1_dense_7_1_MatMul   | 
+                                                                                                                                   sequential_2_1_dense_7_1_Relusequential_2_1_dense_7_1_BiasAdd   | 
+       nl_1_nl (Nonlinearity, FULLY_CONNECTED)                                         [b:1,c:32]                             32                                                          gemm_1   |                   -32(-100.0%)      
+------ ------------------------------------------------------------------------------- ------------------- ------------- ------- --------------------------------------------------------------- --- ----------------- ----------------- -------------- 
+2      sequential_2_1_dense_8_1_MatMul (Placeholder, )                                 [h:2,h:2,c:32]      64/64                                                                                   | +8(+12.5%)        +66(+100.0%)      dense_oi8[2]   
+       sequential_2_1_dense_8_1_BiasAdd (Placeholder, )                                [c:2]               2/8                                                                                     | -8(-100.0%)                         
+       gemm_2 (Gemm, FULLY_CONNECTED)                                                  [b:1,c:2]                              66                                                         nl_1_nl   |                   -66(-100.0%)      
+                                                                                                                                                                 sequential_2_1_dense_8_1_MatMul   | 
+                                                                                                                                                                sequential_2_1_dense_8_1_BiasAdd   | 
+------ ------------------------------------------------------------------------------- ------------------- ------------- ------- --------------------------------------------------------------- --- ----------------- ----------------- -------------- 
+3      nl_3 (Nonlinearity, SOFTMAX)                                                    [b:1,c:2]                              30                                                          gemm_2   |                                     nl_oi8[o][3]   
+------ ------------------------------------------------------------------------------- ------------------- ------------- ------- --------------------------------------------------------------- --- ----------------- ----------------- -------------- 
+model/c-model: macc=10,528/10,432 -96(-0.9%) weights=10,696/10,696  activations=--/1,088 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : mlp_64_32
+c-name                : mlp_64_32
+c-node #              : 4
+c-array #             : 15
+activations size      : 1088 (1 segment)
+weights size          : 10696 (1 segment)
+macc                  : 10432
+inputs                : ['serving_default_keras_tensor_80_output']
+outputs               : ['nl_3_output']
+
+C-Arrays (15)
+------ ---------------------------------------- ----------- ------------------------- --------------- ------------- --------- 
+c_id   name (*_array)                           item/size   domain/mem-pool           c-type          fmt           comment   
+------ ---------------------------------------- ----------- ------------------------- --------------- ------------- --------- 
+0      gemm_1_bias                              32/128      weights/weights           const int32_t   ss32/ch(32)             
+1      gemm_2_weights                           64/64       weights/weights           const int8_t    ss8/ch(2)               
+2      gemm_2_bias                              2/8         weights/weights           const int32_t   ss32/ch(2)              
+3      gemm_0_scratch0                          448/896     activations/**default**   int16_t         s16                     
+4      serving_default_keras_tensor_80_output   128/128     activations/**default**   int8_t          sa8           /input    
+5      gemm_0_output                            64/64       activations/**default**   int8_t          sa8                     
+6      gemm_1_output                            32/32       activations/**default**   int8_t          sa8                     
+7      gemm_1_scratch0                          224/448     activations/**default**   int16_t         s16                     
+8      gemm_2_output                            2/2         activations/**default**   int8_t          sa8                     
+9      nl_3_output                              2/2         activations/**default**   int8_t          sa8           /output   
+10     gemm_0_weights                           8192/8192   weights/weights           const int8_t    ss8/ch(64)              
+11     gemm_2_scratch0                          42/84       activations/**default**   int16_t         s16                     
+12     gemm_0_bias                              64/256      weights/weights           const int32_t   ss32/ch(64)             
+13     gemm_1_weights                           2048/2048   weights/weights           const int8_t    ss8/ch(32)              
+14     nl_3_scratch0                            2/8         activations/**default**   int32_t         s32                     
+------ ---------------------------------------- ----------- ------------------------- --------------- ------------- --------- 
+
+C-Layers (4)
+------ ---------------- ---- ------------ ------ ------ ------------------------------------------- ------------------ 
+c_id   name (*_layer)   id   layer_type   macc   rom    tensors                                     shape (array id)   
+------ ---------------- ---- ------------ ------ ------ ------------------------------------------- ------------------ 
+0      gemm_0           0    dense        8256   8448   I: serving_default_keras_tensor_80_output   (1,128) (4)        
+                                                        S: gemm_0_scratch0                                             
+                                                        W: gemm_0_weights                           (128,64) (10)      
+                                                        W: gemm_0_bias                              (64,) (12)         
+                                                        O: gemm_0_output                            (1,64) (5)         
+------ ---------------- ---- ------------ ------ ------ ------------------------------------------- ------------------ 
+1      gemm_1           1    dense        2080   2176   I: gemm_0_output                            (1,64) (5)         
+                                                        S: gemm_1_scratch0                                             
+                                                        W: gemm_1_weights                           (64,32) (13)       
+                                                        W: gemm_1_bias                              (32,) (0)          
+                                                        O: gemm_1_output                            (1,32) (6)         
+------ ---------------- ---- ------------ ------ ------ ------------------------------------------- ------------------ 
+2      gemm_2           2    dense        66     72     I: gemm_1_output                            (1,32) (6)         
+                                                        S: gemm_2_scratch0                                             
+                                                        W: gemm_2_weights                           (32,2) (1)         
+                                                        W: gemm_2_bias                              (2,) (2)           
+                                                        O: gemm_2_output                            (1,2) (8)          
+------ ---------------- ---- ------------ ------ ------ ------------------------------------------- ------------------ 
+3      nl_3             3    nl           30     0      I: gemm_2_output                            (1,2) (8)          
+                                                        S: nl_3_scratch0                                               
+                                                        O: nl_3_output                              (1,2) (9)          
+------ ---------------- ---- ------------ ------ ------ ------------------------------------------- ------------------ 
+ 
+Setting validation data...
+ generating random data, size=100, seed=42, range=(0, 1)
+ I[1]: (100, 1, 1, 128)/int8, min/max=[-128, 127], mean/std=[-1.462, 73.469], scale=0.01490841 zp=-7, serving_default_keras_tensor_80
+ No output/reference samples are provided
+ 
+Running the STM AI c-model (AI RUNNER)...(name=mlp_64_32, mode=stm32)
+
+ STM Proto-buffer protocol 3.0 (SERIAL:COM7:115200:connected) ['mlp_64_32', 'cnn_16_32', 'cnn_deep', 'mlp_16_8', 'mlp_32_16', 'mlp_128_64', 'mlp_256_128', 'cnn_4_8', 'cnn_8_16', 'cnn_32_64', 'cnn_64_128']
+  
+  Summary "mlp_64_32" - ['mlp_64_32', 'cnn_16_32', 'cnn_deep', 'mlp_16_8', 'mlp_32_16', 'mlp_128_64', 'mlp_256_128', 'cnn_4_8', 'cnn_8_16', 'cnn_32_64', 'cnn_64_128']
+  ------------------------------------------------------------------------------------------------------------
+  inputs/ouputs      :   1/1                                                                                  
+  input_1            :   input_1, (1,1,1,128), int8, 128 bytes, S:0.01490841 O:-7 SA, in activations buffer   
+  output_1           :   output_1, (1,1,1,2), int8, 2 bytes, S:0.00390625 O:-128 SA, in activations buffer    
+  n_nodes            :   4                                                                                    
+  compile_datetime   :   Nov 24 2026 15:53:45                                                                 
+  activations        :   1088                                                                                 
+  weights            :   10696                                                                                
+  macc               :   10432                                                                                
+  ------------------------------------------------------------------------------------------------------------
+  runtime            :   STM.AI(/gcc) 8.1.0 (Tools 8.1.0) - Protocol 3.0                                      
+  capabilities       :   IO_ONLY, PER_LAYER, PER_LAYER_WITH_DATA                                              
+  device             :   0x431 - STM32F411xC/E @100/100                                                       
+                         fpu,art_lat=3,art_prefetch,art_icache,art_dcache                                     
+  
+  STM.AI Profiling results v1.2 - mlp_64_32
+  ------------------------------------------------------------
+  nb sample(s)    :   100                                     
+  duration        :   0.412ms by sample (0.411/0.415/0.001)   
+  macc            :   10432                                   
+  cycles/MACC     :   3.95                                    
+  counter         :   [41,196]                                
+  ------------------------------------------------------------
+  HOST duration   :   9.600s (total)                          
+  ------------------------------------------------------------
+   
+   Inference time per node
+   --------------------------------------------------------------------------------------
+   c_id    m_id   type            dur (ms)     %         counters            name        
+   --------------------------------------------------------------------------------------
+   0       0      Dense (0x104)        0.293     71.1%   [         29,295]   ai_node_0   
+   1       1      Dense (0x104)        0.096     23.2%   [          9,574]   ai_node_1   
+   2       2      Dense (0x104)        0.012      2.9%   [          1,176]   ai_node_2   
+   3       3      NL (0x107)           0.012      2.8%   [          1,151]   ai_node_3   
+   --------------------------------------------------------------------------------------
+   total                               0.412             [         41,196]               
+   --------------------------------------------------------------------------------------
+   
+   Statistic per tensor
+   -----------------------------------------------------------------------
+   tensor   shape/type            min   max     mean       std name       
+   -----------------------------------------------------------------------
+   I.0      (1,1,1,128)/int8     -128   127   -1.462    73.469 input_1    
+   O.0      (1,1,1,2)/int8       -128   127   -0.495   127.495 output_1   
+   -----------------------------------------------------------------------
+ 
+Saving validation data...
+ output directory: C:\tinyml\tinyfit\jitter\out
+ creating C:\tinyml\tinyfit\jitter\out\mlp_64_32_val_io.npz
+ m_outputs_1: (100, 1, 1, 2)/int8, min/max=[-128, 127], mean/std=[-0.495, 127.495], nl_3
+ c_outputs_1: (100, 1, 1, 2)/int8, min/max=[-128, 127], mean/std=[-0.495, 127.495], scale=0.00390625 zp=-128, nl_3
+
+ 
+Computing the metrics...
+
+ Cross accuracy report #1 (reference vs C-model)
+ ----------------------------------------------------------------------------------------------------
+ notes: - r/int8 data are dequantized with s=0.003906 zp=-128
+        - p/int8 data are dequantized with s=0.003906 zp=-128
+        - the output of the reference model is used as ground truth/reference value
+        - 100 samples (2 items per sample)
+
+  acc=100.00%, rmse=0.000000000, mae=0.000000000, l2r=0.000000000, nse=100.00%, cos=100.00%
+
+  2 classes (100 samples)
+  ------------------
+  C0        0    .  
+  C1        .   100 
+
+
+Number of operations per c-layer
+------- ------ ---------------- -------- ------------ -------- ---------- 
+c_id    m_id   name (type)           #op         type   #param   sparsity 
+------- ------ ---------------- -------- ------------ -------- ---------- 
+0       0      gemm_0 (dense)      8,256   smul_s8_s8    8,256     0.0052 
+1       1      gemm_1 (dense)      2,080   smul_s8_s8    2,080     0.0053 
+2       2      gemm_2 (dense)         66   smul_s8_s8       66     0.0000 
+3       3      nl_3 (nl)              30     op_s8_s8          
+------- ------ ---------------- -------- ------------ -------- ---------- 
+total                             10,432                10,402     0.0052 
+
+Number of operation types
+---------------- -------- ----------- 
+operation type          #           % 
+---------------- -------- ----------- 
+smul_s8_s8         10,402       99.7% 
+op_s8_s8               30        0.3% 
+
+Complexity report (model)
+------ --------------------------------- ------------------------- ------------------------- ------ -------- ------------------ 
+m_id   name                              c_macc                    c_rom                     c_id   c_dur    rmse (X-CROSS)     
+------ --------------------------------- ------------------------- ------------------------- ------ -------- ------------------ 
+0      serving_default_keras_tensor_80   ||||||||||||||||  79.1%   ||||||||||||||||  79.0%   [0]     71.1%                      
+1      sequential_2_1_dense_7_1_MatMul   ||||              19.9%   ||||              20.3%   [1]     23.2%                      
+2      sequential_2_1_dense_8_1_MatMul   |                  0.6%   |                  0.7%   [2]      2.9%                      
+3      nl_3                              |                  0.3%   |                  0.0%   [3]      2.8%   0.00000000e+00 *   
+------ --------------------------------- ------------------------- ------------------------- ------ -------- ------------------ 
+macc=10,432 weights=10,696 act=1,088 ram_io=0
+
+Evaluation report (summary)
+------------------------------------------------------------------------------------------------------------------------------------------
+Output       acc       rmse        mae         l2r         mean        std         nse         cos         tensor                         
+------------------------------------------------------------------------------------------------------------------------------------------
+X-cross #1   100.00%   0.0000000   0.0000000   0.0000000   0.0000000   0.0000000   1.0000000   1.0000000   nl_3, ai_i8, (1,2), m_id=[3]   
+------------------------------------------------------------------------------------------------------------------------------------------
+
+ acc  : Classification accuracy (all classes)
+ rmse : Root Mean Squared Error
+ mae  : Mean Absolute Error
+ l2r  : L2 relative error
+ nse  : Nash-Sutcliffe efficiency criteria
+ cos  : COsine Similarity

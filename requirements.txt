@@ -1,0 +1,9 @@
+# Testado com Python 3.13
+tensorflow==2.21.0
+tf_keras==2.21.0
+numpy>=2.0
+pandas>=2.0
+scikit-learn>=1.5
+matplotlib>=3.8
+h5py>=3.10
+jupyter

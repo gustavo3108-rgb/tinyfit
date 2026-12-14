@@ -1,0 +1,122 @@
+# =============================================================================
+# TinyFit - firmware bare-metal de benchmark do TensorFlow Lite Micro (TFLM)
+# Placa: NUCLEO-F411RE (STM32F411RE, Cortex-M4F, 100 MHz)
+#
+# O arquivo se chama Makefile.txt porque o Windows bloqueou a cópia de um
+# arquivo sem extensão. Use "make -f Makefile.txt ..." ou renomeie para Makefile.
+#
+# PRÉ-REQUISITOS
+#   - arm-none-eabi-gcc (GNU Arm Embedded Toolchain; testado com GCC 14)
+#   - TFLM clonado (github.com/tensorflow/tflite-micro) com a biblioteca
+#     "microlite" compilada para Cortex-M4F. Da raiz do TFLM:
+#       make -f tensorflow/lite/micro/tools/make/Makefile TARGET=cortex_m_generic \
+#            TARGET_ARCH=cortex-m4+fp OPTIMIZED_KERNEL_DIR=cmsis_nn BUILD_TYPE=release microlite
+#     Repita com BUILD_TYPE=release_with_logs (perfil por operador) e sem
+#     OPTIMIZED_KERNEL_DIR (kernels de referência). Cada combinação gera uma pasta
+#     gen/cortex_m_generic_cortex-m4+fp_<build>[_cmsis_nn]_gcc/lib (ver LIBDIR_*).
+#   - Árvore de cabeçalhos do TFLM, gerada com
+#       python tensorflow/lite/micro/tools/project_generation/create_tflm_tree.py <TREE>
+#   - cmsis_device_f4 da ST (github.com/STMicroelectronics/cmsis_device_f4)
+#
+# VARIÁVEIS (todas podem ser trocadas na linha de comando: make VAR=valor)
+#   TFLM    raiz do repositório tflite-micro
+#   TREE    árvore gerada por create_tflm_tree.py
+#   DEV     pasta cmsis_device_f4
+#   KERN    biblioteca de kernels: cmsis_nn | reference | cmsis_nn_prof | reference_prof
+#           (os *_prof usam a build release_with_logs, necessária para o perfil por operador).
+#           O nome também é impresso na linha BEGIN da saída serial.
+#   LIBDIR  pasta da libtensorflow-microlite.a (por padrão, deduzida de KERN)
+#   NAME    nome do firmware; gera build/<NAME>/<NAME>.{elf,bin,map}
+#   MODELS  modelos embutidos (arquivos models/<modelo>.cc)
+#   EXTRA   opções extras do compilador; as usadas por main.cc são:
+#             -DPROFILE_OPS        imprime o tempo de cada operador (linhas OP,...)
+#             -DGRU_SET            registra os operadores da GRU e embute as 3 GRUs
+#             -DONLY_MODEL=<nome>  embute um modelo só (para medir memória pelo .map)
+#             -DOPS_MLP            registra só FULLY_CONNECTED + SOFTMAX
+#             -DN_RUNS=<n>         inferências cronometradas por modelo (padrão 100)
+#             -DARENA_SIZE=<bytes> tamanho da tensor arena (padrão 96 KiB)
+#             -DSIM                pula o relógio e os atrasos (testes no QEMU netduinoplus2)
+#
+# RECEITAS DOS BINÁRIOS DE bin/
+#   Latência + perfil, 11 modelos, CMSIS-NN:
+#     make -f Makefile.txt KERN=cmsis_nn_prof EXTRA=-DPROFILE_OPS NAME=tinyfit_tflm_cmsis_nn_prof
+#   Latência + perfil, 11 modelos, kernels de referência:
+#     make -f Makefile.txt KERN=reference_prof EXTRA=-DPROFILE_OPS NAME=tinyfit_tflm_reference_prof
+#   GRU (3 variantes), CMSIS-NN com perfil (reproduz bin/tinyfit_tflm_gru_cmsis_nn.bin byte a byte):
+#     make -f Makefile.txt KERN=gru_cmsis_nn \
+#          LIBDIR=$(TFLM)/gen/cortex_m_generic_cortex-m4+fp_release_with_logs_cmsis_nn_gcc/lib \
+#          MODELS="gru_b1_16x8 gru_b1_8x16 gru_manual_16x8" EXTRA="-DGRU_SET -DPROFILE_OPS" \
+#          NAME=tinyfit_tflm_gru_cmsis_nn
+#   Memória de um modelo só (para ler o .map com tflmmap.py):
+#     make -f Makefile.txt KERN=cmsis_nn MODELS=cnn_16_32 EXTRA=-DONLY_MODEL=cnn_16_32 NAME=mem_cnn_16_32
+#
+# GRAVAR NA PLACA
+#   STM32CubeProgrammer (ou st-flash): build/<NAME>/<NAME>.bin no endereço 0x08000000.
+#   A saída sai pela USART2 / porta COM virtual do ST-LINK a 115200 8N1
+#   (capture com 05_scripts_placa_windows/coletar_tflm.bat).
+#
+# NOVO MODELO
+#   Converta o .tflite em models/<nome>.cc no mesmo formato dos existentes:
+#     alignas(16) extern const uint8_t g_<nome>[] = {...};
+#     extern const size_t g_<nome>_len = <bytes>;
+#   e acrescente <nome> em MODELS e nas listas DECL/ENTRY de main.cc
+#   (ou use -DONLY_MODEL=<nome>).
+# =============================================================================
+
+TFLM   ?= ../tflite-micro
+TREE   ?= ../tflm_tree
+DEV    ?= ../cmsis_device_f4
+KERN   ?= cmsis_nn
+LIBDIR_cmsis_nn  = $(TFLM)/gen/cortex_m_generic_cortex-m4+fp_release_cmsis_nn_gcc/lib
+LIBDIR_reference = $(TFLM)/gen/cortex_m_generic_cortex-m4+fp_release_gcc/lib
+LIBDIR_cmsis_nn_prof = $(TFLM)/gen/cortex_m_generic_cortex-m4+fp_release_with_logs_cmsis_nn_gcc/lib
+LIBDIR_reference_prof = $(TFLM)/gen/cortex_m_generic_cortex-m4+fp_release_with_logs_gcc/lib
+LIBDIR = $(LIBDIR_$(KERN))
+NAME   ?= tinyfit_tflm_$(KERN)
+MODELS ?= mlp_16_8 mlp_32_16 mlp_64_32 mlp_128_64 mlp_256_128 cnn_4_8 cnn_8_16 cnn_16_32 cnn_32_64 cnn_64_128 cnn_deep
+EXTRA  ?=
+BUILD  = build/$(NAME)
+
+# ---- Toolchain e opções de compilação ----
+CC  = arm-none-eabi-gcc
+CXX = arm-none-eabi-g++
+OBJCOPY = arm-none-eabi-objcopy
+SIZE = arm-none-eabi-size
+# Cortex-M4 com FPU de precisão simples, ABI hard-float (igual à biblioteca do TFLM)
+ARCH = -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -mlittle-endian
+# Definições exigidas pelo TFLM em MCU (memória estática, sem strings de erro etc.)
+DEFS = -DSTM32F411xE -DTF_LITE_STATIC_MEMORY -DTF_LITE_MCU_DEBUG_LOG -DNDEBUG -DTF_LITE_STRIP_ERROR_STRINGS \
+       -DTFLM_REMOVE_VIRTUAL_DELETE -DFLATBUFFERS_LOCALE_INDEPENDENT=0 -DFLATBUFFERS_PREFER_PRINTF=1 \
+       -DKERNELS_NAME=\"$(KERN)\" $(EXTRA)
+INC  = -I. -I$(TREE) -I$(TREE)/third_party/flatbuffers/include -I$(TREE)/third_party/kissfft \
+       -I$(DEV)/Include -I$(TFLM)/tensorflow/lite/micro/tools/make/downloads/cmsis/CMSIS/Core/Include
+COMMON = $(ARCH) $(DEFS) $(INC) -O2 -ffunction-sections -fdata-sections -fno-unwind-tables \
+         -fno-asynchronous-unwind-tables -fsigned-char -Wall -Wno-unused-parameter
+CFLAGS   = $(COMMON) -std=c11
+CXXFLAGS = $(COMMON) -std=c++17 -fno-rtti -fno-exceptions -fno-threadsafe-statics -fno-use-cxa-atexit
+# --gc-sections remove código não usado; -Map gera o .map lido por tflmmap.py
+LDFLAGS  = $(ARCH) -T stm32f411.ld -nostartfiles -Wl,--gc-sections -Wl,-Map=$(BUILD)/$(NAME).map \
+           -specs=nano.specs -specs=nosys.specs -Wl,--no-warn-rwx-segments
+
+SRCS_C  = startup.c board.c
+SRCS_CC = main.cc $(addprefix models/,$(addsuffix .cc,$(MODELS)))
+OBJS = $(addprefix $(BUILD)/,$(SRCS_C:.c=.o) $(SRCS_CC:.cc=.o))
+
+all: $(BUILD)/$(NAME).bin
+
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/%.o: %.cc
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(BUILD)/$(NAME).elf: $(OBJS)
+	$(CXX) $(LDFLAGS) $(OBJS) -L$(LIBDIR) -ltensorflow-microlite -lm -o $@
+	$(SIZE) $@
+
+$(BUILD)/$(NAME).bin: $(BUILD)/$(NAME).elf
+	$(OBJCOPY) -O binary $< $@
+
+clean:
+	rm -rf build

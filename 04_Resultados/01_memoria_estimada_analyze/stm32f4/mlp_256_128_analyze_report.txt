@@ -1,0 +1,152 @@
+Neural Network Tools for STM32 family v1.7.0 (stm.ai v8.1.0-19520)
+Created date          : 2026-10-16 22:42:28
+Parameters            : analyze --name mlp_256_128 -m C:\Users\Usuário\Downloads\tinyfit_analyze_v2\tinyfit\.\modelos\mlp_256_128.tflite --type tflite --compression none --allocate-inputs --allocate-outputs --series stm32f4 --output C:\Users\Usuário\Downloads\tinyfit_analyze_v2\tinyfit\.\relatorios\stm32f4 --workspace C:\Users\Usuário\Downloads\tinyfit_analyze_v2\tinyfit\.\ws\stm32f4_mlp_256_128
+
+Exec/report summary (analyze)
+----------------------------------------------------------------------------------------------------------
+model file         :   C:\Users\Usuário\Downloads\tinyfit_analyze_v2\tinyfit\modelos\mlp_256_128.tflite   
+type               :   tflite                                                                             
+c_name             :   mlp_256_128                                                                        
+compression        :   none                                                                               
+options            :   allocate-inputs, allocate-outputs                                                  
+optimization       :   balanced                                                                           
+target/series      :   stm32f4                                                                            
+workspace dir      :   C:\Users\Usuário\Downloads\tinyfit_analyze_v2\tinyfit\ws\stm32f4_mlp_256_128       
+output dir         :   C:\Users\Usuário\Downloads\tinyfit_analyze_v2\tinyfit\relatorios\stm32f4           
+model_fmt          :   ss/sa per channel                                                                  
+model_name         :   mlp_256_128                                                                        
+model_hash         :   0835cf379d67cb994a2d399cc752fe9a                                                   
+params #           :   66,178 items (65.76 KiB)                                                           
+----------------------------------------------------------------------------------------------------------
+input 1/1          :   'serving_default_keras_tensor_160' (domain:activations/**default**)                
+                   :   128 items, 128 B, ai_i8, s=0.01490841, zp=-7, (1,128)                              
+output 1/1         :   'nl_3' (domain:activations/**default**)                                            
+                   :   2 items, 2 B, ai_i8, s=0.00390625, zp=-128, (1,2)                                  
+macc               :   66,208                                                                             
+weights (ro)       :   67,336 B (65.76 KiB) (1 segment) / -197,376(-74.6%) vs float model                 
+activations (rw)   :   3,200 B (3.12 KiB) (1 segment) *                                                   
+ram (total)        :   3,200 B (3.12 KiB) = 3,200 + 0 + 0                                                 
+----------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers can be used from the activations buffer
+
+Model name - mlp_256_128 ['serving_default_keras_tensor_160'] ['nl_3']
+------ --------------------------------------------------------------------------------- --------------------- --------------- -------- ----------------------------------------------------------------- --- ------------------ ------------------ -------------- 
+m_id   layer (type,original)                                                             oshape                param/size          macc                                                      connected to   | c_size             c_macc             c_type         
+------ --------------------------------------------------------------------------------- --------------------- --------------- -------- ----------------------------------------------------------------- --- ------------------ ------------------ -------------- 
+0      serving_default_keras_tensor_160 (Input, )                                        [b:1,c:128]                                                                                                        | +33,792(+100.0%)   +33,024(+100.0%)   dense_oi8[0]   
+       sequential_4_1_dense_12_1_MatMul (Placeholder, )                                  [h:256,h:256,c:128]   32,768/32,768                                                                                | -32,768(-100.0%)                      
+       sequential_4_1_dense_12_1_Relusequential_4_1_dense_12_1_BiasAdd (Placeholder, )   [c:256]               256/1,024                                                                                    | -1,024(-100.0%)                       
+       gemm_0 (Gemm, FULLY_CONNECTED)                                                    [b:1,c:256]                             33,024                                  serving_default_keras_tensor_160   |                    -33,024(-100.0%)   
+                                                                                                                                                                         sequential_4_1_dense_12_1_MatMul   | 
+                                                                                                                                          sequential_4_1_dense_12_1_Relusequential_4_1_dense_12_1_BiasAdd   | 
+       nl_0_nl (Nonlinearity, FULLY_CONNECTED)                                           [b:1,c:256]                                256                                                            gemm_0   |                    -256(-100.0%)      
+------ --------------------------------------------------------------------------------- --------------------- --------------- -------- ----------------------------------------------------------------- --- ------------------ ------------------ -------------- 
+1      sequential_4_1_dense_13_1_MatMul (Placeholder, )                                  [h:128,h:128,c:256]   32,768/32,768                                                                                | +512(+1.6%)        +32,896(+100.0%)   dense_oi8[1]   
+       sequential_4_1_dense_13_1_Relusequential_4_1_dense_13_1_BiasAdd (Placeholder, )   [c:128]               128/512                                                                                      | -512(-100.0%)                         
+       gemm_1 (Gemm, FULLY_CONNECTED)                                                    [b:1,c:128]                             32,896                                                           nl_0_nl   |                    -32,896(-100.0%)   
+                                                                                                                                                                         sequential_4_1_dense_13_1_MatMul   | 
+                                                                                                                                          sequential_4_1_dense_13_1_Relusequential_4_1_dense_13_1_BiasAdd   | 
+       nl_1_nl (Nonlinearity, FULLY_CONNECTED)                                           [b:1,c:128]                                128                                                            gemm_1   |                    -128(-100.0%)      
+------ --------------------------------------------------------------------------------- --------------------- --------------- -------- ----------------------------------------------------------------- --- ------------------ ------------------ -------------- 
+2      sequential_4_1_dense_14_1_MatMul (Placeholder, )                                  [h:2,h:2,c:128]       256/256                                                                                      | +8(+3.1%)          +258(+100.0%)      dense_oi8[2]   
+       sequential_4_1_dense_14_1_BiasAdd (Placeholder, )                                 [c:2]                 2/8                                                                                          | -8(-100.0%)                           
+       gemm_2 (Gemm, FULLY_CONNECTED)                                                    [b:1,c:2]                                  258                                                           nl_1_nl   |                    -258(-100.0%)      
+                                                                                                                                                                         sequential_4_1_dense_14_1_MatMul   | 
+                                                                                                                                                                        sequential_4_1_dense_14_1_BiasAdd   | 
+------ --------------------------------------------------------------------------------- --------------------- --------------- -------- ----------------------------------------------------------------- --- ------------------ ------------------ -------------- 
+3      nl_3 (Nonlinearity, SOFTMAX)                                                      [b:1,c:2]                                   30                                                            gemm_2   |                                       nl_oi8[o][3]   
+------ --------------------------------------------------------------------------------- --------------------- --------------- -------- ----------------------------------------------------------------- --- ------------------ ------------------ -------------- 
+model/c-model: macc=66,592/66,208 -384(-0.6%) weights=67,336/67,336  activations=--/3,200 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : mlp_256_128
+c-name                : mlp_256_128
+c-node #              : 4
+c-array #             : 15
+activations size      : 3200 (1 segment)
+weights size          : 67336 (1 segment)
+macc                  : 66208
+inputs                : ['serving_default_keras_tensor_160_output']
+outputs               : ['nl_3_output']
+
+C-Arrays (15)
+------ ----------------------------------------- ------------- ------------------------- --------------- -------------- --------- 
+c_id   name (*_array)                            item/size     domain/mem-pool           c-type          fmt            comment   
+------ ----------------------------------------- ------------- ------------------------- --------------- -------------- --------- 
+0      gemm_1_bias                               128/512       weights/weights           const int32_t   ss32/ch(128)             
+1      gemm_2_weights                            256/256       weights/weights           const int8_t    ss8/ch(2)                
+2      gemm_2_bias                               2/8           weights/weights           const int32_t   ss32/ch(2)               
+3      gemm_0_scratch0                           1408/2816     activations/**default**   int16_t         s16                      
+4      serving_default_keras_tensor_160_output   128/128       activations/**default**   int8_t          sa8            /input    
+5      gemm_0_output                             256/256       activations/**default**   int8_t          sa8                      
+6      gemm_1_output                             128/128       activations/**default**   int8_t          sa8                      
+7      gemm_1_scratch0                           896/1792      activations/**default**   int16_t         s16                      
+8      gemm_2_output                             2/2           activations/**default**   int8_t          sa8                      
+9      nl_3_output                               2/2           activations/**default**   int8_t          sa8            /output   
+10     gemm_0_weights                            32768/32768   weights/weights           const int8_t    ss8/ch(256)              
+11     gemm_2_scratch0                           138/276       activations/**default**   int16_t         s16                      
+12     gemm_0_bias                               256/1024      weights/weights           const int32_t   ss32/ch(256)             
+13     gemm_1_weights                            32768/32768   weights/weights           const int8_t    ss8/ch(128)              
+14     nl_3_scratch0                             2/8           activations/**default**   int32_t         s32                      
+------ ----------------------------------------- ------------- ------------------------- --------------- -------------- --------- 
+
+C-Layers (4)
+------ ---------------- ---- ------------ ------- ------- -------------------------------------------- ------------------ 
+c_id   name (*_layer)   id   layer_type   macc    rom     tensors                                      shape (array id)   
+------ ---------------- ---- ------------ ------- ------- -------------------------------------------- ------------------ 
+0      gemm_0           0    dense        33024   33792   I: serving_default_keras_tensor_160_output   (1,128) (4)        
+                                                          S: gemm_0_scratch0                                              
+                                                          W: gemm_0_weights                            (128,256) (10)     
+                                                          W: gemm_0_bias                               (256,) (12)        
+                                                          O: gemm_0_output                             (1,256) (5)        
+------ ---------------- ---- ------------ ------- ------- -------------------------------------------- ------------------ 
+1      gemm_1           1    dense        32896   33280   I: gemm_0_output                             (1,256) (5)        
+                                                          S: gemm_1_scratch0                                              
+                                                          W: gemm_1_weights                            (256,128) (13)     
+                                                          W: gemm_1_bias                               (128,) (0)         
+                                                          O: gemm_1_output                             (1,128) (6)        
+------ ---------------- ---- ------------ ------- ------- -------------------------------------------- ------------------ 
+2      gemm_2           2    dense        258     264     I: gemm_1_output                             (1,128) (6)        
+                                                          S: gemm_2_scratch0                                              
+                                                          W: gemm_2_weights                            (128,2) (1)        
+                                                          W: gemm_2_bias                               (2,) (2)           
+                                                          O: gemm_2_output                             (1,2) (8)          
+------ ---------------- ---- ------------ ------- ------- -------------------------------------------- ------------------ 
+3      nl_3             3    nl           30      0       I: gemm_2_output                             (1,2) (8)          
+                                                          S: nl_3_scratch0                                                
+                                                          O: nl_3_output                               (1,2) (9)          
+------ ---------------- ---- ------------ ------- ------- -------------------------------------------- ------------------ 
+
+
+
+Number of operations per c-layer
+------- ------ ---------------- -------- ------------ -------- ---------- 
+c_id    m_id   name (type)           #op         type   #param   sparsity 
+------- ------ ---------------- -------- ------------ -------- ---------- 
+0       0      gemm_0 (dense)     33,024   smul_s8_s8   33,024     0.0055 
+1       1      gemm_1 (dense)     32,896   smul_s8_s8   32,896     0.0068 
+2       2      gemm_2 (dense)        258   smul_s8_s8      258     0.0000 
+3       3      nl_3 (nl)              30     op_s8_s8          
+------- ------ ---------------- -------- ------------ -------- ---------- 
+total                             66,208                66,178     0.0061 
+
+Number of operation types
+---------------- -------- ----------- 
+operation type          #           % 
+---------------- -------- ----------- 
+smul_s8_s8         66,178      100.0% 
+op_s8_s8               30        0.0% 
+
+Complexity report (model)
+------ ---------------------------------- ------------------------- ------------------------- ------ 
+m_id   name                               c_macc                    c_rom                     c_id   
+------ ---------------------------------- ------------------------- ------------------------- ------ 
+0      serving_default_keras_tensor_160   ||||||||||||||||  49.9%   ||||||||||||||||  50.2%   [0]    
+1      sequential_4_1_dense_13_1_MatMul   |||||||||||||||   49.7%   |||||||||||||||   49.4%   [1]    
+2      sequential_4_1_dense_14_1_MatMul   |                  0.4%   |                  0.4%   [2]    
+3      nl_3                               |                  0.0%   |                  0.0%   [3]    
+------ ---------------------------------- ------------------------- ------------------------- ------ 
+macc=66,208 weights=67,336 act=3,200 ram_io=0

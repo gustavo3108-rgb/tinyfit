@@ -1,0 +1,11 @@
+model,mcu,flash_%,ram_%,fits_rho0,fits_rho20
+mlp_64_32,C011F6 (M0+),82.2,49.3,True,False
+mlp_64_32,G031K8 (M0+),41.1,37.0,True,True
+mlp_64_32,L432KC (M4),9.8,4.6,True,True
+mlp_64_32,F411RE (M4),4.9,2.3,True,True
+cnn_16_32,C011F6 (M0+),90.2,157.6,False,False
+cnn_16_32,G031K8 (M0+),45.1,118.2,False,False
+cnn_16_32,L432KC (M4),13.4,14.8,True,True
+cnn_16_32,F411RE (M4),6.7,7.4,True,True
+cnn_4_8,C011F6 (M0+),79.5,66.7,True,True
+cnn_4_8,G031K8 (M0+),39.7,50.0,True,True

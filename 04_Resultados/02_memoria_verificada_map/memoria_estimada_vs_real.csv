@@ -1,0 +1,5 @@
+model,flash_est_B,flash_real_B,flash_diff_B,flash_diff_%,ram_est_B,ram_real_B,ram_diff_B,runtime_lib_est_B,runtime_lib_real_B,weights_B,activations_B,rest_of_firmware_flash_B,rest_of_firmware_ram_static_B,build
+mlp_64_32,25699,28148,2449,9.5,3032,3032,0,11764,14213,10696,1088,37734,1872,validation
+cnn_16_32,35182,37639,2457,7.0,9680,9680,0,27848,30297,3000,6672,37734,1872,validation
+cnn_deep,46132,48584,2452,5.3,12832,12832,0,27848,30297,12664,9152,37732,1872,validation
+cnn_deep,46132,46058,-74,-0.2,12832,12832,0,27848,27848,12664,9152,3595,61,application_template_minimal

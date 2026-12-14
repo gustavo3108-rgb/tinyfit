@@ -1,0 +1,7 @@
+model,core,flash_total_B,ram_total_B,runtime_lib_B,toolchain_lib_B,source
+mlp_64_32,CM4,25699,3032,11764,0,X-CUBE-AI 8.1.0 analyze (stm32f4 / stm32g0 / stm32c0)
+mlp_64_32,CM0+,26951,3032,11512,1508,X-CUBE-AI 8.1.0 analyze (stm32f4 / stm32g0 / stm32c0)
+cnn_16_32,CM4,35182,9680,27848,0,X-CUBE-AI 8.1.0 analyze (stm32f4 / stm32g0 / stm32c0)
+cnn_16_32,CM0+,29558,9680,17320,4896,X-CUBE-AI 8.1.0 analyze (stm32f4 / stm32g0 / stm32c0)
+cnn_4_8,CM4,28158,4100,23388,0,X-CUBE-AI 8.1.0 analyze (stm32f4, regenerated 2026-12-14)
+cnn_4_8,CM0+,26042,4100,16380,4896,X-CUBE-AI 8.1.0 analyze (stm32f4 / stm32g0 / stm32c0)

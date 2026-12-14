@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the paper below."
+title: "TinyFit: data, models, code and firmware"
+authors:
+  - family-names: "Moreira da Silva"
+    given-names: "Gustavo"
+    email: "gustavoms@unisinos.br"
+    affiliation: "Universidade do Vale do Rio dos Sinos (Unisinos), PPGEE"
+  - family-names: "da Rosa Righi"
+    given-names: "Rodrigo"
+    affiliation: "Universidade do Vale do Rio dos Sinos (Unisinos), PPGCA"
+license: ["MIT", "CC-BY-4.0"]
+version: "1.0"
+date-released: "2026-12-15"
+preferred-citation:
+  type: article
+  title: "Pre-Deployment Microcontroller Selection for Trained TinyML Models Using Runtime-Aware Memory and Operator-Level Latency Estimation"
+  authors:
+    - family-names: "Moreira da Silva"
+      given-names: "Gustavo"
+    - family-names: "da Rosa Righi"
+      given-names: "Rodrigo"
+  journal: "Computers and Electrical Engineering"
+  year: 2026
+  notes: "Submitted"

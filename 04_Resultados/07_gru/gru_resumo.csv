@@ -1,0 +1,6 @@
+modelo,runtime,ops,macc,latencia_ms,pesos_B,ram_B,flash_B,acc_L0_int8,acc_L1_int8,observacao
+gru_manual_16x8,X-CUBE-AI 8.1,322,22658,5.513,5360,63636,119758,99.90,97.00,RAM/Flash totais estimados (inclui runtime e estruturas do grafo)
+gru_manual_16x8,TFLM CMSIS-NN,322,22658,10.596,~5725,53348,92000,99.90,97.00,RAM = arena; Flash = arquivo .tflite (sem runtime)
+gru_b1_16x8,TFLM CMSIS-NN,241,22658,9.149,~4585,36564,95456,99.90,97.00,Keras unroll batch 1; recusado pelo X-CUBE-AI 8.1
+gru_b1_8x16,TFLM CMSIS-NN,121,,4.635,,18324,49016,99.95,94.83,Keras unroll batch 1 (8 passos)
+gru_128x1 (original),todos,1929,,,,,1193360,99.12,69.50,desenrolada: 1.2 MB; nao implantavel

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+# Saidas regeneraveis
+03_Codigo/02_gru/out/
+03_Codigo/03_analise_latencia_memoria/summary.csv
+03_Codigo/03_analise_latencia_memoria/layers.csv
+03_Codigo/03_analise_latencia_memoria/model_results.json
+03_Codigo/04_figuras_artigo/*.pdf
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# Workspaces do X-CUBE-AI / CubeIDE
+ws/
+Debug/
+Release/
+# Material interno (não publicar)
+01_Artigo/
+05_Revisao_e_Backlog/
+LEIA-ME_PRIMEIRO.txt
