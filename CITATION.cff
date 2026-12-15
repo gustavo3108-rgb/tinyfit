@@ -9,9 +9,9 @@ authors:
   - family-names: "da Rosa Righi"
     given-names: "Rodrigo"
     affiliation: "Universidade do Vale do Rio dos Sinos (Unisinos), PPGCA"
-license: ["MIT", "CC-BY-4.0"]
-version: "1.0"
-date-released: "2026-12-15"
+license: "MIT"
+version: "1.0.1"
+date-released: "2026-12-14"
 preferred-citation:
   type: article
   title: "Pre-Deployment Microcontroller Selection for Trained TinyML Models Using Runtime-Aware Memory and Operator-Level Latency Estimation"

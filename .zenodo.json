@@ -1,0 +1,12 @@
+{
+  "title": "TinyFit: data, models, code and firmware",
+  "upload_type": "software",
+  "description": "Data, trained models, code and firmware accompanying the paper 'Pre-Deployment Microcontroller Selection for Trained TinyML Models Using Runtime-Aware Memory and Operator-Level Latency Estimation' (submitted to Computers and Electrical Engineering). Code is MIT-licensed; data and reports are CC BY 4.0 (see LICENSE-DATA.md).",
+  "creators": [
+    {"name": "Moreira da Silva, Gustavo", "affiliation": "Universidade do Vale do Rio dos Sinos (Unisinos)"},
+    {"name": "da Rosa Righi, Rodrigo", "affiliation": "Universidade do Vale do Rio dos Sinos (Unisinos)"}
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": ["TinyML", "microcontrollers", "hardware selection", "memory estimation", "latency model", "X-CUBE-AI", "TensorFlow Lite Micro"]
+}
